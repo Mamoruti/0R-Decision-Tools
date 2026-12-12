@@ -1,6 +1,25 @@
 #ifndef DECISION_H
 #define DECISION_H
 
+
+typedef struct {
+
+	int rows;
+	int cols;
+	double *values;
+	char **alternatives;
+	char **state;
+
+
+
+} PayoffMatrix;
+
+
+
+
+
+
+
 double *create_matrix(int rows, int cols);
 void print_matrix(const double *matrix, int rows, int cols);
 
