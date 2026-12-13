@@ -3,6 +3,37 @@
 #include <stdio.h>
 #include "decision.h"
 #include <stdint.h>
+#include <string.h>
+
+
+/*static char *copy_string(const char *text) {
+
+
+	if (text == NULL) {
+	
+		return NULL;
+	
+	}
+
+	char *copy  = malloc(strlen(text) + 1);
+
+	if (copy == NULL) {
+	
+		return NULL;
+	}
+
+	strcpy(copy, text);
+
+	return copy;
+
+
+
+
+
+}
+*/
+
+
 
 
 
@@ -38,8 +69,20 @@ PayoffMatrix *create_payoff_matrix(int rows, int cols) {
 	}
 
 
-	matrix -> alternatives = NULL;
-	matrix -> states = NULL;
+	matrix -> alternatives = calloc((size_t)rows, sizeof(char *));
+	matrix -> states = calloc((size_t)cols, sizeof(char *));
+
+
+	if (matrix ->alternatives == NULL || matrix->states == NULL){
+	
+		free(matrix -> alternatives);
+		free(matrix -> states);
+		free(matrix -> values);
+		free(matrix);
+		return NULL;
+	
+	}
+
 
 
 	return matrix;
@@ -88,3 +131,64 @@ void print_matrix(const double *matrix, int rows, int cols)
         printf("\n");
     }
 }
+
+
+void destroy_payoff_matrix(PayoffMatrix *matrix)
+{
+	if (matrix == NULL){
+	
+		return;
+	
+	}
+
+	if (matrix->alternatives != NULL){
+	
+		for (int i =0; i < matrix->rows; i++){
+		
+			free(matrix->alternatives[i]);
+		
+		}
+	
+	}
+
+	if (matrix->states != NULL) {
+	
+		for (int j = 0; j < matrix->cols; j++) {
+			free(matrix->states[j]);
+		
+		}
+	
+	}
+	
+	free(matrix ->alternatives);
+	free(matrix -> states);
+	free(matrix -> values);
+	free(matrix);
+
+
+
+
+}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

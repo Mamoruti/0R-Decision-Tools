@@ -42,8 +42,7 @@ int main(void)
 
     print_matrix(payoff->values, payoff->rows,payoff->cols);
 
-    free(payoff->values);
-    free(payoff);
+    destroy_payoff_matrix(payoff);
 		
 
     return 0;
