@@ -7,12 +7,26 @@ int main(void)
     int rows = 3;
     int cols = 3;
 
-    double *matrix = create_matrix(rows, cols);
 
-    if (matrix == NULL) {
-        fprintf(stderr, "Matrix allocation failed.\n");
-        return 1;
+
+    PayoffMatrix *payoff = create_payoff_matrix(rows,cols);
+
+    if (payoff == NULL) {
+    
+    	fprintf(stderr, "PayoffMatrix allocation failed. \n");
+	return 1;
+    
     }
+
+    printf("Structure size: %zu bytes\n", sizeof(PayoffMatrix));
+    printf("Rows: %d\n",payoff -> rows);
+    printf("Cols: %d\n",payoff -> cols);
+
+
+    
+	
+    
+
 
     double values[3][3] = {
         {40, 70, 90},
@@ -20,14 +34,17 @@ int main(void)
         {30, 100, 60}
     };
 
-    for (int i = 0; i < rows; i++) {
-        for (int j = 0; j < cols; j++) {
-            matrix[i * cols + j] = values[i][j];
+    for (int i = 0; i < payoff->rows; i++) {
+        for (int j = 0; j < payoff->cols; j++) {
+            payoff->values[i *payoff-> cols + j] = values[i][j];
         }
     }
 
-    print_matrix(matrix, rows, cols);
+    print_matrix(payoff->values, payoff->rows,payoff->cols);
 
-    free(matrix);
+    free(payoff->values);
+    free(payoff);
+		
+
     return 0;
 }

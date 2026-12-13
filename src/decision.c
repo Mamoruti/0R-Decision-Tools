@@ -5,6 +5,57 @@
 #include <stdint.h>
 
 
+
+
+PayoffMatrix *create_payoff_matrix(int rows, int cols) {
+	
+	if (rows <= 0 || cols <= 0 ) {
+	
+	
+		return NULL;
+	
+	
+	}
+	
+	PayoffMatrix *matrix = malloc(sizeof(PayoffMatrix));
+
+	if (matrix == NULL) {
+	
+		return NULL;
+	
+	}
+	
+	matrix ->rows = rows;
+	matrix ->cols = cols;
+
+
+	matrix -> values = create_matrix(rows,cols);
+	
+	if (matrix -> values == NULL){
+		
+		free(matrix);
+		return NULL;	
+	}
+
+
+	matrix -> alternatives = NULL;
+	matrix -> states = NULL;
+
+
+	return matrix;
+
+
+
+
+
+}
+
+
+
+
+
+
+
 double *create_matrix(int rows, int cols) {
 
     if (rows <= 0 || cols <= 0) {
