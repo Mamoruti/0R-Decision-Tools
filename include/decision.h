@@ -8,7 +8,7 @@ typedef struct {
 	int cols;
 	double *values;
 	char **alternatives;
-	char **state;
+	char **states;
 
 
 
