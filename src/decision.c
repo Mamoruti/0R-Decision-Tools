@@ -6,19 +6,19 @@
 #include <string.h>
 
 
-/*static char *copy_string(const char *text) {
+static char *copy_string(const char *text) {
 
 
 	if (text == NULL) {
-	
+
 		return NULL;
-	
+
 	}
 
 	char *copy  = malloc(strlen(text) + 1);
 
 	if (copy == NULL) {
-	
+
 		return NULL;
 	}
 
@@ -31,7 +31,7 @@
 
 
 }
-*/
+
 
 
 
@@ -39,33 +39,33 @@
 
 
 PayoffMatrix *create_payoff_matrix(int rows, int cols) {
-	
+
 	if (rows <= 0 || cols <= 0 ) {
-	
-	
+
+
 		return NULL;
-	
-	
+
+
 	}
-	
+
 	PayoffMatrix *matrix = malloc(sizeof(PayoffMatrix));
 
 	if (matrix == NULL) {
-	
+
 		return NULL;
-	
+
 	}
-	
+
 	matrix ->rows = rows;
 	matrix ->cols = cols;
 
 
 	matrix -> values = create_matrix(rows,cols);
-	
+
 	if (matrix -> values == NULL){
-		
+
 		free(matrix);
-		return NULL;	
+		return NULL;
 	}
 
 
@@ -74,13 +74,13 @@ PayoffMatrix *create_payoff_matrix(int rows, int cols) {
 
 
 	if (matrix ->alternatives == NULL || matrix->states == NULL){
-	
+
 		free(matrix -> alternatives);
 		free(matrix -> states);
 		free(matrix -> values);
 		free(matrix);
 		return NULL;
-	
+
 	}
 
 
@@ -108,7 +108,7 @@ double *create_matrix(int rows, int cols) {
     }
         //check/ prevent overflows//
      if ((size_t)rows  > SIZE_MAX / sizeof(double)  / (size_t)cols) {
-  
+
         return NULL;
 
     }
@@ -136,30 +136,30 @@ void print_matrix(const double *matrix, int rows, int cols)
 void destroy_payoff_matrix(PayoffMatrix *matrix)
 {
 	if (matrix == NULL){
-	
+
 		return;
-	
+
 	}
 
 	if (matrix->alternatives != NULL){
-	
+
 		for (int i =0; i < matrix->rows; i++){
-		
+
 			free(matrix->alternatives[i]);
-		
+
 		}
-	
+
 	}
 
 	if (matrix->states != NULL) {
-	
+
 		for (int j = 0; j < matrix->cols; j++) {
 			free(matrix->states[j]);
-		
+
 		}
-	
+
 	}
-	
+
 	free(matrix ->alternatives);
 	free(matrix -> states);
 	free(matrix -> values);
@@ -170,7 +170,31 @@ void destroy_payoff_matrix(PayoffMatrix *matrix)
 
 }
 
+int set_alternative(PayoffMatrix *matrix, int row, const char *heading)
+{
 
+	if ( matrix == NULL || row < 0 || row >= matrix->rows ) {
+
+
+		return 0;
+
+	}
+
+	char *copy = copy_string(heading);
+
+	if (copy == NULL) {
+
+
+		return 0;
+	}
+
+
+	free(matrix->alternatives[row]);
+	matrix->alternatives[row] = copy;
+
+	return 1;
+
+}
 
 
 

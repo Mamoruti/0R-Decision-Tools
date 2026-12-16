@@ -12,20 +12,34 @@ int main(void)
     PayoffMatrix *payoff = create_payoff_matrix(rows,cols);
 
     if (payoff == NULL) {
-    
+
     	fprintf(stderr, "PayoffMatrix allocation failed. \n");
 	return 1;
-    
+
     }
 
+
+    if (!set_alternative(payoff,0, "Small order")) {
+
+	    fprintf(stderr, "Failed to set alternative. \n");
+	    destroy_payoff_matrix(payoff);
+	    return 1;
+
+
+
+
+    }
+
+
+    printf("Alternative 0: %s\n", payoff -> alternatives[0]);
     printf("Structure size: %zu bytes\n", sizeof(PayoffMatrix));
     printf("Rows: %d\n",payoff -> rows);
     printf("Cols: %d\n",payoff -> cols);
 
 
-    
-	
-    
+
+
+
 
 
     double values[3][3] = {
@@ -43,7 +57,7 @@ int main(void)
     print_matrix(payoff->values, payoff->rows,payoff->cols);
 
     destroy_payoff_matrix(payoff);
-		
+
 
     return 0;
 }
