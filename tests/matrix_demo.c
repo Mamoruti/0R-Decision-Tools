@@ -13,30 +13,55 @@ int main(void)
 
     if (payoff == NULL) {
 
-    	fprintf(stderr, "PayoffMatrix allocation failed. \n");
-	return 1;
+        fprintf(stderr, "PayoffMatrix allocation failed. \n");
+        return 1;
 
     }
 
 
-    if (!set_alternative(payoff,0, "Small order")) {
+    if (!set_alternative(payoff,0, "Small order") ||
 
-	    fprintf(stderr, "Failed to set alternative. \n");
-	    destroy_payoff_matrix(payoff);
-	    return 1;
+        !set_alternative(payoff,1, "Medium order")  ||
+        !set_alternative(payoff,2, "Large order")  ||
+        !set_state(payoff,0, "Low demand")  ||
+        !set_state(payoff,1, "Medium demand")  ||
+        !set_state(payoff,2, "High demand")) {
+
+            fprintf(stderr, "Failed to set alternative. \n");
+            destroy_payoff_matrix(payoff);
+            return 1;
 
 
 
 
     }
 
+/*
+    printf("Alternatives :\n");
 
-    printf("Alternative 0: %s\n", payoff -> alternatives[0]);
+    for (int i = 0; i < payoff->rows; i++) {
+
+        printf("[%d] %s\n", i, payoff->alternatives[i]);
+
+    }
+
+    printf("\nStates:\n");
+
+    for (int j = 0; j <payoff->cols; j++) {
+
+        printf("[%d] %s\n", j, payoff->states[j]);
+
+    }
+
+
+
+
+
     printf("Structure size: %zu bytes\n", sizeof(PayoffMatrix));
     printf("Rows: %d\n",payoff -> rows);
     printf("Cols: %d\n",payoff -> cols);
 
-
+*/
 
 
 
@@ -54,7 +79,7 @@ int main(void)
         }
     }
 
-    print_matrix(payoff->values, payoff->rows,payoff->cols);
+    print_payoff_matrix(payoff);
 
     destroy_payoff_matrix(payoff);
 

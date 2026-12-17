@@ -59,4 +59,4 @@ dkms.conf
 /overflow_experiment
 
 # Object files
-*.o
+/test_decision

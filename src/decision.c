@@ -197,7 +197,76 @@ int set_alternative(PayoffMatrix *matrix, int row, const char *heading)
 }
 
 
+int set_state(PayoffMatrix *matrix, int col, const char *heading)
+{
+	if (matrix == NULL || col < 0 || col >= matrix->cols) {
 
+		return 0;
+	}
+
+
+	char *copy = copy_string(heading);
+
+
+	if (copy == NULL) {
+
+		return 0;
+
+	}
+
+	free(matrix->states[col]);
+	matrix->states[col] = copy;
+
+	return 1;
+
+}
+
+
+void print_payoff_matrix(const PayoffMatrix *matrix)
+
+{
+	if (matrix == NULL) {
+
+		return;
+
+	}
+
+
+	/* print column headings*/
+
+	printf("%-20s", "Alternatives");
+
+
+
+
+	for (int j =0; j < matrix->cols; j++) {
+
+			printf("%18s", matrix->states[j] !=NULL ? matrix->states[j] : "");
+
+		}
+
+
+		printf("\n");
+
+
+		/*Print each row*/
+
+		for (int i =0; i < matrix->rows; i++) {
+
+			printf("%-20s", matrix->alternatives[i] !=NULL ? matrix->alternatives[i] : "" );
+
+			for (int j = 0; j < matrix->cols; j++) {
+
+				printf("%18.2f", matrix->values[i * matrix->cols +j]);
+
+			}
+
+			printf("\n");
+
+		}
+
+
+}
 
 
 
