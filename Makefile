@@ -1,5 +1,13 @@
 CC = gcc
+
 CFLAGS = -std=c11 -Wall -Wextra -Werror -g -O0 -Iinclude
+GTK_CFLAGS = $(shell pkg-config --cflags gtk+-3.0)
+GTK_LIBS = $(shell pkg-config --libs gtk+-3.0)
+
+GUI = or_decision_gui
+
+
+
 
 VALGRIND = valgrind
 VFLAGS = --leak-check=full --show-leak-kinds=all --error-exitcode=1 
@@ -11,7 +19,7 @@ TEST = test_decision
 SRC = src/decision.c
 HEADER = include/decision.h
 
-.PHONY: all run demo debug debug-demo memcheck-demo test memcheck-test debug-test clean
+.PHONY: all run demo debug debug-demo memcheck-demo test memcheck-test debug-test clean gui
 
 all: $(TARGET)
 
@@ -42,6 +50,12 @@ memcheck-demo: $(DEMO)
 test: $(TEST)
 	./$(TEST)
 
+$(GUI): src/gui.c $(SRC) $(HEADER)
+		$(CC) $(CFLAGS) $(GTK_CFLAGS) src/gui.c $(SRC) -o $(GUI) $(GTK_LIBS)
+
+gui: $(GUI)
+		./$(GUI)
+
 memcheck-test: $(TEST)
 	$(VALGRIND) $(VFLAGS) ./$(TEST)
 
@@ -49,4 +63,4 @@ debug-test: $(TEST)
 	gdb ./$(TEST)
 
 clean:
-	rm -f $(TARGET) $(DEMO) $(TEST)
+	rm -f $(TARGET) $(DEMO) $(TEST) $(GUI)
