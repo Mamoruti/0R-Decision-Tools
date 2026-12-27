@@ -1,11 +1,18 @@
 #include <gtk/gtk.h>
+#include "input_validation.h"
+#include "decision.h"
+#define MAX_MATRIX_DIMENSION 20
 
 
 
 typedef struct {
-	    GtkWidget *alternatives_entry;
-	        GtkWidget *states_entry;
+    GtkWidget *alternatives_entry;
+    GtkWidget *states_entry;
+    GtkWidget *main_box;
+    GtkWidget *matrix_grid;
+    PayoffMatrix *matrix;
 } MatrixInputs;
+
 
 
 
@@ -14,23 +21,156 @@ typedef struct {
 
 void on_create_matrix_clicked(GtkButton *button, gpointer data)
 {
-	(void)button;
+    (void)button;
 
-	MatrixInputs *inputs = (MatrixInputs *)data;
+    MatrixInputs *inputs = (MatrixInputs *)data;
 
-	const gchar *alternatives =
-		    gtk_entry_get_text(GTK_ENTRY(inputs->alternatives_entry));
+    const gchar *alternatives_text =
+        gtk_entry_get_text(GTK_ENTRY(inputs->alternatives_entry));
 
-	const gchar *states =
-		    gtk_entry_get_text(GTK_ENTRY(inputs->states_entry));
+    const gchar *states_text =
+        gtk_entry_get_text(GTK_ENTRY(inputs->states_entry));
 
-	g_print("Alternatives entered: %s\n", alternatives);
-	g_print("States entered: %s\n", states);
+    int alternatives;
+    int states;
+
+    if (!parse_positive_int(alternatives_text, &alternatives) ||
+        !parse_positive_int(states_text, &states)) {
+
+        GtkWidget *dialog = gtk_message_dialog_new(
+            NULL,
+            GTK_DIALOG_MODAL,
+            GTK_MESSAGE_ERROR,
+            GTK_BUTTONS_OK,
+            "Invalid matrix dimensions."
+        );
+
+        gtk_message_dialog_format_secondary_text(
+            GTK_MESSAGE_DIALOG(dialog),
+            "Enter positive whole numbers for both alternatives and states."
+        );
+
+        gtk_dialog_run(GTK_DIALOG(dialog));
+        gtk_widget_destroy(dialog);
+
+        return;
+    }
+
+    if (alternatives > MAX_MATRIX_DIMENSION ||
+        states > MAX_MATRIX_DIMENSION) {
+
+        GtkWidget *dialog = gtk_message_dialog_new(
+            NULL,
+            GTK_DIALOG_MODAL,
+            GTK_MESSAGE_WARNING,
+            GTK_BUTTONS_OK,
+            "Matrix dimensions are too large."
+        );
+
+        gtk_message_dialog_format_secondary_text(
+            GTK_MESSAGE_DIALOG(dialog),
+            "The maximum is 20 alternatives and 20 states."
+        );
+
+        gtk_dialog_run(GTK_DIALOG(dialog));
+        gtk_widget_destroy(dialog);
+
+        return;
+    }
+
+    PayoffMatrix *new_matrix = create_payoff_matrix(alternatives, states);
+
+    if (new_matrix == NULL) {
+        GtkWidget *dialog = gtk_message_dialog_new(
+            NULL,
+            GTK_DIALOG_MODAL,
+            GTK_MESSAGE_ERROR,
+            GTK_BUTTONS_OK,
+            "Unable to create payoff matrix."
+        );
+
+        gtk_dialog_run(GTK_DIALOG(dialog));
+        gtk_widget_destroy(dialog);
+        return;
+    }
+
+    destroy_payoff_matrix(inputs->matrix);
+    inputs->matrix = new_matrix;
+
+    if (inputs->matrix_grid != NULL) {
+        gtk_container_remove(
+            GTK_CONTAINER(inputs->main_box),
+            inputs->matrix_grid
+        );
+        inputs->matrix_grid = NULL;
+    }
+
+    GtkWidget *grid = gtk_grid_new();
+
+    gtk_grid_set_row_spacing(GTK_GRID(grid), 8);
+    gtk_grid_set_column_spacing(GTK_GRID(grid), 10);
+    gtk_grid_set_column_homogeneous(GTK_GRID(grid), FALSE);
+
+    GtkWidget *corner_label = gtk_label_new("Alternative / State");
+    gtk_grid_attach(GTK_GRID(grid), corner_label, 0, 0, 1, 1);
+
+    for (int j = 0; j < states; j++) {
+        GtkWidget *state_entry = gtk_entry_new();
+        gchar *placeholder = g_strdup_printf("State %d", j + 1);
+
+        gtk_entry_set_placeholder_text(
+            GTK_ENTRY(state_entry), placeholder
+        );
+
+        g_free(placeholder);
+
+        gtk_entry_set_width_chars(GTK_ENTRY(state_entry), 12);
+
+        gtk_grid_attach(
+            GTK_GRID(grid), state_entry, j + 1, 0, 1, 1
+        );
+    }
+
+    for (int i = 0; i < alternatives; i++) {
+        GtkWidget *alternative_entry = gtk_entry_new();
+        gchar *placeholder = g_strdup_printf("Alternative %d", i + 1);
+
+        gtk_entry_set_placeholder_text(
+            GTK_ENTRY(alternative_entry), placeholder
+        );
+
+        g_free(placeholder);
+
+        gtk_entry_set_width_chars(GTK_ENTRY(alternative_entry), 16);
+
+        gtk_grid_attach(
+            GTK_GRID(grid), alternative_entry, 0, i + 1, 1, 1
+        );
+
+        for (int j = 0; j < states; j++) {
+            GtkWidget *payoff_entry = gtk_entry_new();
+
+            gtk_entry_set_placeholder_text(
+                GTK_ENTRY(payoff_entry), "Payoff"
+            );
+
+            gtk_entry_set_width_chars(GTK_ENTRY(payoff_entry), 12);
+
+            gtk_grid_attach(
+                GTK_GRID(grid), payoff_entry, j + 1, i + 1, 1, 1
+            );
+        }
+    }
+
+    inputs->matrix_grid = grid;
+
+    gtk_box_pack_start(
+        GTK_BOX(inputs->main_box), grid, FALSE, FALSE, 0
+    );
+
+    gtk_widget_show_all(grid);
+
 }
-
-
-
-
 
 
 
@@ -64,6 +204,9 @@ int  main (int argc, char *argv[])
 	MatrixInputs inputs;
 	inputs.alternatives_entry = alternatives_entry;
 	inputs.states_entry = states_entry;
+        inputs.main_box = main_box;
+        inputs.matrix_grid = NULL;
+        inputs.matrix = NULL;
 
 	gtk_grid_attach(GTK_GRID(config_grid), alternatives_label, 0, 0, 1, 1);
 	gtk_grid_attach(GTK_GRID(config_grid), alternatives_entry, 1, 0, 1, 1);

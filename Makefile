@@ -15,11 +15,12 @@ VFLAGS = --leak-check=full --show-leak-kinds=all --error-exitcode=1
 TARGET = or_decision_tools
 DEMO = matrix_demo
 TEST = test_decision
+VALIDATION_TEST = test_input_validation
 
 SRC = src/decision.c
 HEADER = include/decision.h
 
-.PHONY: all run demo debug debug-demo memcheck-demo test memcheck-test debug-test clean gui
+.PHONY: all run demo debug debug-demo memcheck-demo test memcheck-test debug-test clean gui test-validation memcheck-validation
 
 all: $(TARGET)
 
@@ -31,6 +32,15 @@ $(DEMO): tests/matrix_demo.c $(SRC) $(HEADER)
 
 $(TEST): tests/test_decision.c $(SRC) $(HEADER)
 	$(CC) $(CFLAGS) tests/test_decision.c $(SRC) -o $(TEST)
+
+$(VALIDATION_TEST): tests/test_input_validation.c src/input_validation.c include/input_validation.h
+	$(CC) $(CFLAGS) tests/test_input_validation.c src/input_validation.c -o $(VALIDATION_TEST)
+
+test-validation: $(VALIDATION_TEST)
+	./$(VALIDATION_TEST)
+
+memcheck-validation: $(VALIDATION_TEST)
+	$(VALGRIND) $(VFLAGS) ./$(VALIDATION_TEST)
 
 run: $(TARGET)
 	./$(TARGET)
@@ -50,9 +60,8 @@ memcheck-demo: $(DEMO)
 test: $(TEST)
 	./$(TEST)
 
-$(GUI): src/gui.c $(SRC) $(HEADER)
-		$(CC) $(CFLAGS) $(GTK_CFLAGS) src/gui.c $(SRC) -o $(GUI) $(GTK_LIBS)
-
+$(GUI): src/gui.c src/input_validation.c include/input_validation.h $(SRC) $(HEADER)
+	$(CC) $(CFLAGS) $(GTK_CFLAGS) src/gui.c src/input_validation.c $(SRC) -o $(GUI) $(GTK_LIBS)
 gui: $(GUI)
 		./$(GUI)
 
@@ -63,4 +72,4 @@ debug-test: $(TEST)
 	gdb ./$(TEST)
 
 clean:
-	rm -f $(TARGET) $(DEMO) $(TEST) $(GUI)
+	rm -f $(TARGET) $(DEMO) $(TEST) $(VALIDATION_TEST) $(GUI)
