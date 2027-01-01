@@ -190,3 +190,39 @@ void print_payoff_matrix(const PayoffMatrix *matrix)
     printf("\n");
   }
 }
+
+int maximax(const PayoffMatrix *matrix, double *best_payoff) {
+
+  if (matrix == NULL || matrix->values == NULL ||
+      best_payoff == NULL || matrix->rows <= 0 || matrix->cols <= 0) {
+
+    return -1;
+  }
+
+  int best_alternative = 0;
+
+  double overall_max = matrix->values[0];
+
+  for (int i = 0; i < matrix->rows; i++) {
+
+    double row_max = matrix->values[i * matrix->cols];
+
+    for (int j = 1; j < matrix->cols; j++) {
+
+      double payoff = matrix->values[i * matrix->cols + j];
+
+      if (payoff > row_max) {
+        row_max = payoff;
+      }
+    }
+
+    if (row_max > overall_max) {
+      overall_max = row_max;
+      best_alternative = i;
+    }
+  }
+
+  *best_payoff = overall_max;
+
+  return best_alternative;
+}

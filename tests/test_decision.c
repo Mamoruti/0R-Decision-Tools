@@ -149,6 +149,92 @@ static void test_invalid_setter_arguments(void) {
   printf("PASS: test_invalid_setter_arguments\n");
 }
 
+
+static void test_maximax_positive_payoffs(void) {
+  PayoffMatrix *matrix = create_payoff_matrix(3, 3);
+  assert(matrix != NULL);
+
+  double values[] = {
+      40, 100, 20,
+      60, 70, 50,
+      30, 80, 90
+  };
+
+  for (int i = 0; i < 9; i++) {
+    matrix->values[i] = values[i];
+  }
+
+  double best_payoff = 0.0;
+  int result = maximax(matrix, &best_payoff);
+
+  assert(result == 0);
+  assert(best_payoff == 100.0);
+
+  destroy_payoff_matrix(matrix);
+  printf("PASS: test_maximax_positive_payoffs\n");
+}
+
+static void test_maximax_negative_payoffs(void) {
+  PayoffMatrix *matrix = create_payoff_matrix(3, 3);
+  assert(matrix != NULL);
+
+  double values[] = {
+      -20, -10, -30,
+      -50, -40, -60,
+      -15, -25, -35
+  };
+
+  for (int i = 0; i < 9; i++) {
+    matrix->values[i] = values[i];
+  }
+
+  double best_payoff = 0.0;
+  int result = maximax(matrix, &best_payoff);
+
+  assert(result == 0);
+  assert(best_payoff == -10.0);
+
+  destroy_payoff_matrix(matrix);
+  printf("PASS: test_maximax_negative_payoffs\n");
+}
+
+static void test_maximax_tied_payoffs(void) {
+  PayoffMatrix *matrix = create_payoff_matrix(3, 2);
+  assert(matrix != NULL);
+
+  double values[] = {
+      10, 100,
+      50, 100,
+      20, 80
+  };
+
+  for (int i = 0; i < 6; i++) {
+    matrix->values[i] = values[i];
+  }
+
+  double best_payoff = 0.0;
+  int result = maximax(matrix, &best_payoff);
+
+  assert(result == 0);
+  assert(best_payoff == 100.0);
+
+  destroy_payoff_matrix(matrix);
+  printf("PASS: test_maximax_tied_payoffs\n");
+}
+
+static void test_maximax_invalid_arguments(void) {
+  PayoffMatrix *matrix = create_payoff_matrix(2, 2);
+  assert(matrix != NULL);
+
+  double best_payoff = 0.0;
+
+  assert(maximax(NULL, &best_payoff) == -1);
+  assert(maximax(matrix, NULL) == -1);
+
+  destroy_payoff_matrix(matrix);
+  printf("PASS: test_maximax_invalid_arguments\n");
+}
+
 int main(void) {
 
   test_create_payoff_matrix();
@@ -156,6 +242,10 @@ int main(void) {
   test_heading_assignment();
   test_heading_replacement();
   test_invalid_setter_arguments();
+  test_maximax_positive_payoffs();
+  test_maximax_negative_payoffs();
+  test_maximax_tied_payoffs();
+  test_maximax_invalid_arguments();
 
   return 0;
 }

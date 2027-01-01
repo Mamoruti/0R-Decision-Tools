@@ -18,5 +18,6 @@ void destroy_payoff_matrix(PayoffMatrix *matrix);
 int set_alternative(PayoffMatrix *matrix, int row, const char *heading);
 int set_state(PayoffMatrix *matrix, int col, const char *heading);
 void print_payoff_matrix(const PayoffMatrix *matrix);
+int maximax(const PayoffMatrix *matrix, double *best_payoff);
 
 #endif
