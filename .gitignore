@@ -60,3 +60,7 @@ dkms.conf
 
 # Object files
 /test_decision
+
+# Generated GUI and validation test executables
+/or_decision_gui
+/test_input_validation
