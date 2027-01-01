@@ -175,6 +175,123 @@ void on_create_matrix_clicked(GtkButton *button, gpointer data)
 
 
 
+
+void on_maximax_clicked(GtkButton *button, gpointer data)
+{
+    (void)button;
+
+    MatrixInputs *inputs = (MatrixInputs *)data;
+    PayoffMatrix *matrix = inputs->matrix;
+
+    if (matrix == NULL || inputs->matrix_grid == NULL) {
+        GtkWidget *dialog = gtk_message_dialog_new(
+            NULL,
+            GTK_DIALOG_MODAL,
+            GTK_MESSAGE_WARNING,
+            GTK_BUTTONS_OK,
+            "Create a matrix first."
+        );
+
+        gtk_dialog_run(GTK_DIALOG(dialog));
+        gtk_widget_destroy(dialog);
+        return;
+    }
+
+    for (int i = 0; i < matrix->rows; i++) {
+        GtkWidget *entry = gtk_grid_get_child_at(
+            GTK_GRID(inputs->matrix_grid), 0, i + 1
+        );
+
+        const gchar *name = gtk_entry_get_text(GTK_ENTRY(entry));
+
+        if (*name == '\0' || !set_alternative(matrix, i, name)) {
+            GtkWidget *dialog = gtk_message_dialog_new(
+                NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR,
+                GTK_BUTTONS_OK, "Invalid alternative name."
+            );
+
+            gtk_dialog_run(GTK_DIALOG(dialog));
+            gtk_widget_destroy(dialog);
+            return;
+        }
+    }
+
+    for (int j = 0; j < matrix->cols; j++) {
+        GtkWidget *entry = gtk_grid_get_child_at(
+            GTK_GRID(inputs->matrix_grid), j + 1, 0
+        );
+
+        const gchar *name = gtk_entry_get_text(GTK_ENTRY(entry));
+
+        if (*name == '\0' || !set_state(matrix, j, name)) {
+            GtkWidget *dialog = gtk_message_dialog_new(
+                NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR,
+                GTK_BUTTONS_OK, "Invalid state name."
+            );
+
+            gtk_dialog_run(GTK_DIALOG(dialog));
+            gtk_widget_destroy(dialog);
+            return;
+        }
+    }
+
+    for (int i = 0; i < matrix->rows; i++) {
+        for (int j = 0; j < matrix->cols; j++) {
+            GtkWidget *entry = gtk_grid_get_child_at(
+                GTK_GRID(inputs->matrix_grid), j + 1, i + 1
+            );
+
+            const gchar *text = gtk_entry_get_text(GTK_ENTRY(entry));
+            double payoff;
+
+            if (!parse_double(text, &payoff)) {
+                GtkWidget *dialog = gtk_message_dialog_new(
+                    NULL, GTK_DIALOG_MODAL, GTK_MESSAGE_ERROR,
+                    GTK_BUTTONS_OK, "Invalid payoff value."
+                );
+
+                gtk_message_dialog_format_secondary_text(
+                    GTK_MESSAGE_DIALOG(dialog),
+                    "Check the payoff for alternative %d, state %d.",
+                    i + 1, j + 1
+                );
+
+                gtk_dialog_run(GTK_DIALOG(dialog));
+                gtk_widget_destroy(dialog);
+                return;
+            }
+
+            matrix->values[i * matrix->cols + j] = payoff;
+        }
+    }
+
+    double best_payoff;
+
+    int best_alternative = maximax(matrix, &best_payoff);
+
+    if (best_alternative < 0) {
+        return;
+    }
+
+    GtkWidget *dialog = gtk_message_dialog_new(
+        NULL,
+        GTK_DIALOG_MODAL,
+        GTK_MESSAGE_INFO,
+        GTK_BUTTONS_OK,
+        "Maximax Result"
+    );
+
+    gtk_message_dialog_format_secondary_text(
+        GTK_MESSAGE_DIALOG(dialog),
+        "Selected alternative: %s\nBest possible payoff: %.2f",
+        matrix->alternatives[best_alternative],
+        best_payoff
+    );
+
+    gtk_dialog_run(GTK_DIALOG(dialog));
+    gtk_widget_destroy(dialog);
+}
+
 int  main (int argc, char *argv[])
 
 {
@@ -227,7 +344,19 @@ int  main (int argc, char *argv[])
 	g_signal_connect(window, "destroy", G_CALLBACK(gtk_main_quit), NULL);
 
 
-	gtk_widget_show_all(window);
+	GtkWidget *maximax_button =
+    gtk_button_new_with_label("Calculate Maximax");
+
+gtk_box_pack_start(
+    GTK_BOX(main_box), maximax_button, FALSE, FALSE, 0
+);
+
+g_signal_connect(
+    maximax_button, "clicked",
+    G_CALLBACK(on_maximax_clicked), &inputs
+);
+
+gtk_widget_show_all(window);
 
 	gtk_main();
 
